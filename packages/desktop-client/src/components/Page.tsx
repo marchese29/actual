@@ -154,6 +154,12 @@ export function MobilePageHeaderSlot({ style }: MobilePageHeaderSlotProps) {
         flexShrink: 0,
         minHeight: `calc(${HEADER_HEIGHT}px + env(safe-area-inset-top))`,
         backgroundColor: theme.mobileHeaderBackground,
+        // The app pane is inset by the left/right safe areas in the narrow
+        // layout; bleed the header background back out to the screen edge.
+        marginLeft: 'calc(-1 * env(safe-area-inset-left))',
+        marginRight: 'calc(-1 * env(safe-area-inset-right))',
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
         ...style,
       }}
     />

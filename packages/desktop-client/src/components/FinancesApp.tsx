@@ -245,6 +245,13 @@ export function FinancesApp() {
                   paddingLeft: 'env(safe-area-inset-left)',
                 }),
               }),
+              // A phone held sideways has its camera on the left or right;
+              // keep the narrow layout clear of it too. The header slot
+              // bleeds back out so its background still reaches the edge.
+              ...(isNarrowWidth && {
+                paddingLeft: 'env(safe-area-inset-left)',
+                paddingRight: 'env(safe-area-inset-right)',
+              }),
             }}
           >
             <ScrollProvider
