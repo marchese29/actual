@@ -46,7 +46,11 @@ export const MOBILE_NAV_HEIGHT = `var(${NAV_HEIGHT_VAR}, ${BOTTOM_NAV_HEIGHT}px)
 // side inset is at least this wide, the tabs go in a column in it instead of
 // the bottom bar, starting below the pill/camera.
 const RAIL_MIN_INSET = 60;
-const RAIL_TOP = 160;
+// Upright the inset is on the right and the pill reaches well down it.
+// Sideways it is on the left and the camera sits level with the header, and
+// the screen is only ~450px tall, so the column starts just below the header;
+// starting at 160 there left ~260px for six tabs and bunched them up.
+const RAIL_TOP = { right: 160, left: 56 } as const;
 
 function useSideRail(): 'left' | 'right' | null {
   const [side, setSide] = useState<'left' | 'right' | null>(null);
@@ -304,7 +308,7 @@ export function MobileNavTabs() {
         data-navbar-state="rail"
         style={{
           position: 'fixed',
-          top: RAIL_TOP,
+          top: RAIL_TOP[railSide],
           bottom: 'env(safe-area-inset-bottom)',
           ...(railSide === 'right' ? { right: 0 } : { left: 0 }),
           width: `env(safe-area-inset-${railSide})`,
