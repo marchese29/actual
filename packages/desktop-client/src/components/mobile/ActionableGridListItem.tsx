@@ -39,7 +39,7 @@ export function ActionableGridListItem<T extends object>({
   const [{ x }, api] = useSpring(
     () => ({
       from: { x: 0 },
-      config: config.stiff,
+      config: { ...config.stiff, clamp: true },
     }),
     [],
   );
@@ -109,8 +109,13 @@ export function ActionableGridListItem<T extends object>({
       style={{
         ...styles.mobileListItem,
         padding: 0,
+        // Not the actions colour: the content is its own compositing layer
+        // (translate3d), and during a fast scroll iOS can paint this
+        // background a frame before it, flashing red. The actions div below
+        // carries its own background, and the spring is clamped so a swipe
+        // never uncovers this one.
         backgroundColor: hasActions
-          ? actionsBackgroundColor
+          ? theme.tableBackground
           : (styles.mobileListItem.backgroundColor ?? 'transparent'),
         overflow: 'hidden',
       }}
