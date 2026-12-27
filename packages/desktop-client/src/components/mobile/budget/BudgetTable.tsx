@@ -51,12 +51,14 @@ export function getColumnWidth({
   isSidebar?: boolean;
   offset?: number;
 } = {}) {
-  // If show3Columns = 35vw | 20vw | 20vw | 20vw,
-  // Else = 45vw | 25vw | 25vw,
-  if (!isSidebar) {
-    return show3Columns ? `${20 + offset}vw` : `${25 + offset}vw`;
-  }
-  return show3Columns ? `${35 + offset}vw` : `${45 + offset}vw`;
+  // If show3Columns = 35% | 20% | 20% | 20%,
+  // Else = 45% | 25% | 25%,
+  // of the usable width: the screen less any side safe areas, which the
+  // narrow layout keeps clear (plain vw would overflow on those phones).
+  const percent = !isSidebar
+    ? (show3Columns ? 20 : 25) + offset
+    : (show3Columns ? 35 : 45) + offset;
+  return `calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * ${percent / 100})`;
 }
 
 type ToBudgetProps = {

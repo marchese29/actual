@@ -245,13 +245,6 @@ export function FinancesApp() {
                   paddingLeft: 'env(safe-area-inset-left)',
                 }),
               }),
-              // A phone held sideways has its camera on the left or right;
-              // keep the narrow layout clear of it too. The header slot
-              // bleeds back out so its background still reaches the edge.
-              ...(isNarrowWidth && {
-                paddingLeft: 'env(safe-area-inset-left)',
-                paddingRight: 'env(safe-area-inset-right)',
-              }),
             }}
           >
             <ScrollProvider
@@ -265,6 +258,16 @@ export function FinancesApp() {
                     flex: 1,
                     overflow: 'auto',
                     position: 'relative',
+                    // Some phones keep the side edges clear (the camera held
+                    // sideways, a status pill down one side); keep the narrow
+                    // layout out of them. Padding here rather than on the pane,
+                    // because a scroll box clips at its padding edge: the header
+                    // slot bleeds into this padding so its colour reaches the
+                    // screen edge.
+                    ...(isNarrowWidth && {
+                      paddingLeft: 'env(safe-area-inset-left)',
+                      paddingRight: 'env(safe-area-inset-right)',
+                    }),
                   }}
                 >
                   <Titlebar
