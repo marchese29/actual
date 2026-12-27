@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestAppStore, TestProviders } from '#mocks';
 
-import { MOBILE_NAV_HEIGHT, MobileNavTabs } from './MobileNavTabs';
+import {
+  BOTTOM_NAV_HEIGHT as MOBILE_NAV_HEIGHT,
+  MobileNavTabs,
+} from './MobileNavTabs';
 
 let mockIsNarrowWidth = true;
 let scrollCallback:

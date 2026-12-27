@@ -591,8 +591,10 @@ export function BudgetPage() {
         >
           {({ onRefresh }) => (
             <>
-              <Banners month={startMonth} onBudgetAction={onBudgetAction} />
               <BudgetTable
+                banners={
+                  <Banners month={startMonth} onBudgetAction={onBudgetAction} />
+                }
                 // This key forces the whole table rerender when the number
                 // format changes
                 key={`${numberFormat}${hideFraction}`}
@@ -619,7 +621,9 @@ function Banners({ month, onBudgetAction }) {
   return (
     <GridList
       aria-label={t('Banners')}
-      style={{ backgroundColor: theme.mobilePageBackground }}
+      // Sits in the scrolling budget table, on the same background as the
+      // category cards.
+      style={{ backgroundColor: 'transparent' }}
     >
       <UncategorizedTransactionsBanner />
       <OverspendingBanner

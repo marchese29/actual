@@ -33,7 +33,61 @@ const OPEN_DEFAULT_Y = TOTAL_HEIGHT - ROW_HEIGHT;
 const HIDDEN_Y = TOTAL_HEIGHT;
 const NOTIFICATION_GAP = 15;
 
-export const MOBILE_NAV_HEIGHT = ROW_HEIGHT + PILL_HEIGHT;
+export const BOTTOM_NAV_HEIGHT = ROW_HEIGHT + PILL_HEIGHT;
+
+// Bottom padding pages keep clear for the nav. A CSS value, not a number: it
+// drops to the bottom safe area while the side rail stands in for the bottom
+// bar (set on the root element by MobileNavTabs).
+const NAV_HEIGHT_VAR = '--mobile-nav-height';
+export const MOBILE_NAV_HEIGHT = `var(${NAV_HEIGHT_VAR}, ${BOTTOM_NAV_HEIGHT}px)`;
+
+// Some phones reserve a whole side of the screen (the iPhone Duo's outer
+// screen: 84 CSS px for the status pill upright, the camera sideways). When a
+// side inset is at least this wide, the tabs go in a column in it instead of
+// the bottom bar, starting below the pill/camera.
+const RAIL_MIN_INSET = 60;
+const RAIL_TOP = 160;
+
+function useSideRail(): 'left' | 'right' | null {
+  const [side, setSide] = useState<'left' | 'right' | null>(null);
+  useEffect(() => {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;visibility:hidden;pointer-events:none;' +
+      'padding-left:env(safe-area-inset-left);' +
+      'padding-right:env(safe-area-inset-right)';
+    document.body.appendChild(probe);
+    const measure = () => {
+      const s = getComputedStyle(probe);
+      const left = parseFloat(s.paddingLeft) || 0;
+      const right = parseFloat(s.paddingRight) || 0;
+      setSide(
+        right >= RAIL_MIN_INSET && right >= left
+          ? 'right'
+          : left >= RAIL_MIN_INSET
+            ? 'left'
+            : null,
+      );
+    };
+    // iOS can update the insets a moment after the resize on rotation.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onResize = () => {
+      measure();
+      clearTimeout(timer);
+      timer = setTimeout(measure, 300);
+    };
+    measure();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+      probe.remove();
+    };
+  }, []);
+  return side;
+}
 
 export function MobileNavTabs() {
   const { t } = useTranslation();
@@ -43,6 +97,19 @@ export function MobileNavTabs() {
   const [navbarState, setNavbarState] = useState<'default' | 'open' | 'hidden'>(
     'default',
   );
+  const railSide = useSideRail();
+  const isRail = isNarrowWidth && railSide !== null;
+
+  useEffect(() => {
+    if (!isRail) {
+      return;
+    }
+    const root = document.documentElement;
+    root.style.setProperty(NAV_HEIGHT_VAR, 'env(safe-area-inset-bottom)');
+    return () => {
+      root.style.removeProperty(NAV_HEIGHT_VAR);
+    };
+  }, [isRail]);
 
   const navTabStyle = {
     flex: `1 1 ${100 / COLUMN_COUNT}%`,
@@ -104,12 +171,13 @@ export function MobileNavTabs() {
       return;
     }
 
-    const navHeight =
-      navbarState === 'open'
+    const navHeight = isRail
+      ? 0
+      : navbarState === 'open'
         ? TOTAL_HEIGHT + PILL_HEIGHT
         : navbarState === 'hidden'
           ? PILL_HEIGHT
-          : MOBILE_NAV_HEIGHT;
+          : BOTTOM_NAV_HEIGHT;
 
     dispatch(
       setNotificationInset({
@@ -120,7 +188,7 @@ export function MobileNavTabs() {
     return () => {
       dispatch(setNotificationInset(null));
     };
-  }, [dispatch, isNarrowWidth, navbarState]);
+  }, [dispatch, isNarrowWidth, isRail, navbarState]);
 
   const navTabs = [
     {
@@ -159,9 +227,25 @@ export function MobileNavTabs() {
       style: navTabStyle,
       Icon: SvgCog,
     },
-  ].map(tab => (
-    <NavTab key={tab.path} onClick={() => openDefault()} {...tab} />
-  ));
+  ].map(tab =>
+    isRail ? (
+      <NavTab
+        key={tab.path}
+        onClick={() => openDefault()}
+        {...tab}
+        style={{
+          padding: '4px 2px',
+          fontSize: 10,
+          lineHeight: 1.2,
+          gap: 2,
+        }}
+        activeColor={theme.mobileHeaderText}
+        inactiveColor={theme.mobileHeaderTextSubdued}
+      />
+    ) : (
+      <NavTab key={tab.path} onClick={() => openDefault()} {...tab} />
+    ),
+  );
 
   useScrollListener(
     useCallback(
@@ -213,6 +297,28 @@ export function MobileNavTabs() {
       rubberband: true,
     },
   );
+
+  if (isRail && railSide) {
+    return (
+      <nav
+        data-navbar-state="rail"
+        style={{
+          position: 'fixed',
+          top: RAIL_TOP,
+          bottom: 'env(safe-area-inset-bottom)',
+          ...(railSide === 'right' ? { right: 0 } : { left: 0 }),
+          width: `env(safe-area-inset-${railSide})`,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-evenly',
+          // Above the purple SafeAreaStrips in FinancesApp it sits on.
+          zIndex: 1002,
+        }}
+      >
+        {navTabs}
+      </nav>
+    );
+  }
 
   return (
     <animated.div
@@ -277,16 +383,26 @@ type NavTabProps = {
   Icon: ComponentType<NavTabIconProps>;
   style?: CSSProperties;
   onClick: ComponentProps<typeof NavLink>['onClick'];
+  activeColor?: string;
+  inactiveColor?: string;
 };
 
-function NavTab({ Icon: TabIcon, name, path, style, onClick }: NavTabProps) {
+function NavTab({
+  Icon: TabIcon,
+  name,
+  path,
+  style,
+  onClick,
+  activeColor = theme.mobileNavItemSelected,
+  inactiveColor = theme.mobileNavItem,
+}: NavTabProps) {
   return (
     <NavLink
       to={path}
       style={({ isActive }) => ({
         ...styles.noTapHighlight,
         alignItems: 'center',
-        color: isActive ? theme.mobileNavItemSelected : theme.mobileNavItem,
+        color: isActive ? activeColor : inactiveColor,
         display: 'flex',
         flexDirection: 'column',
         textDecoration: 'none',

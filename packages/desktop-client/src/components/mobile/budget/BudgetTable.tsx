@@ -1,8 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { Card } from '@actual-app/components/card';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgCheveronRight } from '@actual-app/components/icons/v1';
 import { SvgViewShow } from '@actual-app/components/icons/v2';
@@ -336,9 +337,11 @@ type BudgetTableProps = {
   onRefresh: () => Promise<void>;
   onEditCategoryGroup: (id: CategoryGroupEntity['id']) => void;
   onEditCategory: (id: CategoryEntity['id']) => void;
+  banners?: ReactNode;
 };
 
 export function BudgetTable({
+  banners,
   categoryGroups,
   month,
   onShowBudgetSummary,
@@ -370,13 +373,6 @@ export function BudgetTable({
 
   return (
     <>
-      <BudgetTableHeader
-        month={month}
-        show3Columns={show3Columns}
-        showSpentColumn={showSpentColumn}
-        toggleSpentColumn={toggleSpentColumn}
-        onShowBudgetSummary={onShowBudgetSummary}
-      />
       <PullToRefresh onRefresh={onRefresh}>
         <View
           data-testid="budget-table"
@@ -386,6 +382,19 @@ export function BudgetTable({
             paddingBottom: MOBILE_NAV_HEIGHT,
           }}
         >
+          {/* The banners and the totals row scroll with the categories
+              rather than staying pinned above them, and the totals row is a
+              card like the category groups. */}
+          {banners}
+          <Card style={{ marginTop: 10 }}>
+            <BudgetTableHeader
+              month={month}
+              show3Columns={show3Columns}
+              showSpentColumn={showSpentColumn}
+              toggleSpentColumn={toggleSpentColumn}
+              onShowBudgetSummary={onShowBudgetSummary}
+            />
+          </Card>
           <SchedulesProvider query={schedulesQuery}>
             <BudgetGroups
               type={budgetType}
@@ -452,8 +461,6 @@ function BudgetTableHeader({
         backgroundColor: monthUtils.isCurrentMonth(month)
           ? theme.budgetHeaderCurrentMonth
           : theme.budgetHeaderOtherMonth,
-        borderBottomWidth: 1,
-        borderColor: theme.tableBorder,
       }}
     >
       <View
