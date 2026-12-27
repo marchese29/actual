@@ -1,4 +1,4 @@
-import { GridList, ListLayout, Virtualizer } from 'react-aria-components';
+import { GridList } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
@@ -87,14 +87,11 @@ export function SchedulesList({
 
   return (
     <View style={{ flex: 1, overflow: 'auto' }}>
-      <Virtualizer
-        layout={ListLayout}
-        layoutOptions={{
-          estimatedRowHeight: 140,
-          padding: 0,
-        }}
-      >
-        <GridList
+      {/* Not virtualized: rows are 95-135px depending on how the details
+          wrap, and a virtualizer placing them at an estimated height shifts
+          the list each time it swaps in a measured row. A schedule list is
+          small enough to render whole. */}
+      <GridList
           aria-label={t('Schedules')}
           aria-busy={isLoading || undefined}
           items={listItems}
@@ -131,7 +128,6 @@ export function SchedulesList({
             )
           }
         </GridList>
-      </Virtualizer>
       {isLoading && (
         <View
           style={{

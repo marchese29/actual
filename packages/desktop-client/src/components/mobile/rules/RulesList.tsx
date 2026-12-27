@@ -1,4 +1,4 @@
-import { GridList, ListLayout, Virtualizer } from 'react-aria-components';
+import { GridList } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
@@ -66,14 +66,10 @@ export function RulesList({
 
   return (
     <View style={{ flex: 1, overflow: 'auto' }}>
-      <Virtualizer
-        layout={ListLayout}
-        layoutOptions={{
-          estimatedRowHeight: 140,
-          padding: 0,
-        }}
-      >
-        <GridList
+      {/* Not virtualized: rule rows vary in height, and a virtualizer placing
+          them at an estimated height shifts the list each time it swaps in a
+          measured row. A rule list is small enough to render whole. */}
+      <GridList
           aria-label={t('Rules')}
           aria-busy={isLoading || undefined}
           items={rules}
@@ -89,7 +85,6 @@ export function RulesList({
             />
           )}
         </GridList>
-      </Virtualizer>
       {isLoading && (
         <View
           style={{
