@@ -225,14 +225,12 @@ export function MobileNavTabs() {
         borderTop: `1px solid ${theme.menuBorder}`,
         ...styles.shadow,
         height: TOTAL_HEIGHT + PILL_HEIGHT,
-        // Pinned to both edges, not width 100%: with no left set, a fixed box
-        // starts where the pane's safe-area padding ends and runs off the
-        // other side. The tabs keep clear of the side insets themselves.
-        left: 0,
-        right: 0,
-        boxSizing: 'border-box',
-        paddingLeft: 'env(safe-area-inset-left)',
-        paddingRight: 'env(safe-area-inset-right)',
+        // Pinned inside the side safe areas, not width 100%: with no left set,
+        // a fixed box starts where the pane's padding ends and runs off the
+        // other side. It stops where the content above it stops; the
+        // SafeAreaStrips in FinancesApp fill the insets.
+        left: 'env(safe-area-inset-left)',
+        right: 'env(safe-area-inset-right)',
         position: 'fixed',
         zIndex: 100,
         bottom: 0,

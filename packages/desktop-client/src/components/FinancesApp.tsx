@@ -89,6 +89,28 @@ function WideNotSupported({
   return isNarrowWidth ? children : null;
 }
 
+// The narrow layout stays out of the side safe areas (a status pill down one
+// side, the camera held sideways). Fill them full height in the header colour,
+// so they read as a frame rather than a black bar. Zero-width elsewhere.
+function SafeAreaStrips() {
+  const strip = {
+    position: 'fixed',
+    top: 0,
+    bottom: 0,
+    backgroundColor: theme.mobileHeaderBackground,
+    pointerEvents: 'none',
+    zIndex: 1001,
+  } as const;
+  return (
+    <>
+      <div style={{ ...strip, left: 0, width: 'env(safe-area-inset-left)' }} />
+      <div
+        style={{ ...strip, right: 0, width: 'env(safe-area-inset-right)' }}
+      />
+    </>
+  );
+}
+
 function RouterBehaviors() {
   const location = useLocation();
   const href = useHref(location);
@@ -283,6 +305,7 @@ export function FinancesApp() {
                   <Notifications />
                   <BankSyncStatus />
                   {isNarrowWidth && <MobilePageHeaderSlot />}
+                  {isNarrowWidth && <SafeAreaStrips />}
 
                   <Routes>
                     <Route path="/" element={<StartPageRedirect />} />
