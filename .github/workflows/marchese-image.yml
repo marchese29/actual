@@ -1,0 +1,56 @@
+name: Build marchese homelab image
+
+# Builds the alpine sync-server image (with the patched web client) for the
+# marchese homelab and pushes it to GHCR as
+# ghcr.io/<owner>/actual-server:<sync-server version>-marchese-<short sha>.
+
+on:
+  push:
+    branches:
+      - 'marchese/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4.1.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute tag
+        id: tag
+        run: |
+          version=$(jq -r .version packages/sync-server/package.json)
+          echo "tag=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/actual-server:${version}-marchese-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up environment
+        uses: ./.github/actions/setup
+        with:
+          cache: 'false'
+
+      - name: Build Web
+        run: yarn build:server
+
+      - name: Build and push alpine image
+        uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # v7.1.0
+        with:
+          context: .
+          push: true
+          file: packages/sync-server/docker/alpine.Dockerfile
+          platforms: linux/amd64
+          tags: ${{ steps.tag.outputs.tag }}
