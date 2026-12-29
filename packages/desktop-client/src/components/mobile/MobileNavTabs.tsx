@@ -46,11 +46,14 @@ export const MOBILE_NAV_HEIGHT = `var(${NAV_HEIGHT_VAR}, ${BOTTOM_NAV_HEIGHT}px)
 // side inset is at least this wide, the tabs go in a column in it instead of
 // the bottom bar, starting below the pill/camera.
 const RAIL_MIN_INSET = 60;
-// Upright the inset is on the right and the pill reaches well down it.
+// Upright the inset is on the right and the pill reaches well down it. While
+// media plays, iOS draws a taller pill and puts the clock and the Wi-Fi/battery
+// ring under it, down to ~230px, and a page cannot tell when that happens; at
+// 160 the ring covered the Budget tab. 240 leaves ~400px for six tabs.
 // Sideways it is on the left and the camera sits level with the header, and
 // the screen is only ~450px tall, so the column starts just below the header;
 // starting at 160 there left ~260px for six tabs and bunched them up.
-const RAIL_TOP = { right: 160, left: 56 } as const;
+const RAIL_TOP = { right: 240, left: 56 } as const;
 
 function useSideRail(): 'left' | 'right' | null {
   const [side, setSide] = useState<'left' | 'right' | null>(null);
